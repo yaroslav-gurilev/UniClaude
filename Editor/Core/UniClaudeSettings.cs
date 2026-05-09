@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
+using UnityEditor;
 
 namespace UniClaude.Editor
 {
@@ -141,6 +142,23 @@ namespace UniClaude.Editor
             File.WriteAllText(tmpPath, JsonConvert.SerializeObject(settings, Formatting.Indented));
             if (File.Exists(SettingsPath)) File.Delete(SettingsPath);
             File.Move(tmpPath, SettingsPath);
+        }
+
+        // Anthropic API key is stored in EditorPrefs (per-user/machine) rather than
+        // settings.json so it never lands in a project file that might be committed
+        // or shared. EditorPrefs is global across Unity projects on this machine.
+        const string ApiKeyPref = "UniClaude.ApiKey";
+
+        /// <summary>Returns the stored Anthropic API key, or empty string if unset.</summary>
+        public static string GetApiKey() => EditorPrefs.GetString(ApiKeyPref, "");
+
+        /// <summary>Stores the Anthropic API key in EditorPrefs, or clears it if null/empty.</summary>
+        public static void SetApiKey(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                EditorPrefs.DeleteKey(ApiKeyPref);
+            else
+                EditorPrefs.SetString(ApiKeyPref, value);
         }
     }
 }

@@ -176,6 +176,32 @@ namespace UniClaude.Editor.UI
             scroll.Add(new InstallModeSection());
             scroll.Add(MakeSeparator());
 
+            // Section: API Key
+            scroll.Add(MakeSectionHeader("API Key"));
+
+            var apiKeyField = new TextField("Anthropic API Key")
+            {
+                value = UniClaudeSettings.GetApiKey(),
+                isPasswordField = true,
+                isDelayed = true,
+            };
+            apiKeyField.style.marginBottom = 4;
+            apiKeyField.RegisterCallback<ChangeEvent<string>>(evt =>
+            {
+                UniClaudeSettings.SetApiKey(evt.newValue ?? "");
+                OnSettingsChanged?.Invoke();
+            });
+            scroll.Add(apiKeyField);
+
+            var apiKeyHint = new Label("Stored in Unity EditorPrefs (per-user, per-machine) — never written to a project file. Leave empty to use the system-wide ANTHROPIC_API_KEY environment variable. Restart the sidecar (below) to apply changes.");
+            apiKeyHint.style.fontSize = _theme.FontSize(ThemeContext.FontTier.Hint);
+            apiKeyHint.style.color = _theme.IsDark ? new Color(0.45f, 0.45f, 0.5f) : new Color(0.5f, 0.5f, 0.55f);
+            apiKeyHint.style.whiteSpace = WhiteSpace.Normal;
+            apiKeyHint.style.marginBottom = 12;
+            scroll.Add(apiKeyHint);
+
+            scroll.Add(MakeSeparator());
+
             // Section: Model
             scroll.Add(MakeSectionHeader("Model"));
 

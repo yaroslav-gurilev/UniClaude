@@ -113,6 +113,12 @@ namespace UniClaude.Editor
             if (!string.IsNullOrEmpty(home))
                 psi.Environment["HOME"] = home;
 
+            // Pass user-configured Anthropic API key. If empty, the sidecar inherits
+            // ANTHROPIC_API_KEY from the parent shell environment (or fails if unset).
+            var apiKey = UniClaudeSettings.GetApiKey();
+            if (!string.IsNullOrEmpty(apiKey))
+                psi.Environment["ANTHROPIC_API_KEY"] = apiKey;
+
             _process = Process.Start(psi);
             if (_process == null)
                 throw new InvalidOperationException("Failed to start sidecar process");
